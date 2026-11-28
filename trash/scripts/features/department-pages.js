@@ -163,23 +163,15 @@ export function createDepartmentPages() {
   }
 
   function getSimilarProjects() {
-    const filter = similarProjectFilter.value;
-    if (filter === "other") {
-      return Object.keys(departmentNames)
-        .map(Number)
-        .filter((departmentId) => departmentId !== currentDepartmentId)
-        .map((departmentId) =>
-          departmentProjects.find(
-            (project) => project.department === departmentId,
-          ),
-        )
-        .filter(Boolean);
-    }
-    return departmentProjects.filter((project) => {
-      if (filter === "current") return project.department === currentDepartmentId;
-      if (filter === "all") return true;
-      return project.department === Number(filter);
-    });
+    return Object.keys(departmentNames)
+      .map(Number)
+      .filter((departmentId) => departmentId !== currentDepartmentId)
+      .map((departmentId) =>
+        departmentProjects.find(
+          (project) => project.department === departmentId,
+        ),
+      )
+      .filter(Boolean);
   }
 
   function renderSimilarProjects() {

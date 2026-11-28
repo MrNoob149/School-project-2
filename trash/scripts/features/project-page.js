@@ -1253,7 +1253,7 @@ return true;
       const images = readEditorHighlights();
       if (
         editorHighlightTemplate.value === "three" &&
-        images.length + files.length !== 3
+        images.length + files.length > 3
       ) {
         throw new Error(
           "The Three large pictures layout requires exactly 3 pictures.",
