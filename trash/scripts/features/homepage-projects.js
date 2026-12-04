@@ -1,17 +1,25 @@
 import { escapeHtml } from "../utils/html.js";
-import { fetchProjects } from "../utils/fetch-projects.js";
-
+import { fetchProjects} from "../utils/fetch-project.js"
 export function createHomepageProjects() {
+  const projectCount = document.querySelector("#project-count");
   const grid = document.querySelector("#project-grid");
   const emptyState = document.querySelector("#empty-state");
-  const projectCount = document.querySelector("#project-count");
   const projectPrevious = document.querySelector("#project-previous");
   const projectNext = document.querySelector("#project-next");
 
+  // Load projects from the database
+  async function loadProjects() {
+
+    const databaseProjects = await fetchProjects();
+
+    showcaseProjects = formatProjects(databaseProjects);
+
+    render();
+  }
   let showcaseProjects = [];
   let currentView = "home";
 
-  // Convert database records into the format used by the frontend
+  // Convert fetched projects into the format used by the frontend
   function formatProjects(databaseProjects) {
     return databaseProjects.map((project) => ({
       id: project.id,
@@ -19,9 +27,11 @@ export function createHomepageProjects() {
       description: project.Description,
       createdAt: project.CreatedAt,
       year: new Date(project.CreatedAt).getFullYear(),
-      image: project.Image || "",
+      image: project.Image || project.images?.[0]?.url || "",
       category: project.Category || "Student project",
       student: project.Student || "Swinburne student",
+      department: project.DepartmentID ?? "",      
+      DepartmentID: project.DepartmentID,
     }));
   }
 
@@ -49,7 +59,9 @@ export function createHomepageProjects() {
       );
     }
 
-    return visibleProjects;
+    return visibleProjects.sort(
+      (first, second) => first.department - second.department
+    )
   }
 
   function render() {
@@ -59,6 +71,7 @@ export function createHomepageProjects() {
         (project) => `
           <a
             class="project-row"
+            data-department="${project.department}"
             href="#/project/${escapeHtml(getProjectSlug(project))}"
             aria-label="${escapeHtml(project.title)}, by ${escapeHtml(project.student)}">
             ${
@@ -87,8 +100,10 @@ export function createHomepageProjects() {
 
     emptyState.hidden = visibleProjects.length > 0;
    
-    projectCount.textContent =
-      `${visibleProjects.length} ${visibleProjects.length === 1 ? "project" : "projects"}`;
+    if (projectCount) {
+  projectCount.textContent =
+    `${visibleProjects.length} ${visibleProjects.length === 1 ? "project" : "projects"}`;
+}
 
     grid.scrollLeft = 0;
 
@@ -109,15 +124,6 @@ export function createHomepageProjects() {
   grid.addEventListener("scroll", updateCarouselControls, { passive: true });
 
   window.addEventListener("resize", updateCarouselControls);
-
-  // Load projects from the database
-  async function loadProjects() {
-    const databaseProjects = await fetchProjects();
-
-    showcaseProjects = formatProjects(databaseProjects);
-
-    render();
-  }
 
   grid.innerHTML = "<p>Loading projects...</p>";
   loadProjects();
