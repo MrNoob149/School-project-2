@@ -1,4 +1,21 @@
-# React + Vite
+# School Project 2
+
+## Deploying the website
+
+The GitHub Actions workflow publishes the static website from `trash/` to GitHub
+Pages whenever changes are pushed to `main`. It copies only the site's HTML,
+CSS, JavaScript, scripts, and assets; backend files and environment settings
+are not included.
+
+In the repository's **Settings → Pages**, set the build and deployment source
+to **GitHub Actions**. The first deployment can also be started from the
+Actions tab with the **Deploy trash website to GitHub Pages** workflow.
+
+GitHub Pages only hosts static files. Project data and automatic translation
+currently call local API endpoints, so those features need a separately hosted
+backend and API URLs before they will work on the published site.
+
+## React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
