@@ -7,6 +7,9 @@ Pages whenever changes are pushed to `main`. It copies only the site's HTML,
 CSS, JavaScript, scripts, and assets; backend files and environment settings
 are not included.
 
+The repository-root `index.html` also redirects to `trash/index.html` when
+Pages is configured to publish the repository root directly.
+
 In the repository's **Settings → Pages**, set the build and deployment source
 to **GitHub Actions**. The first deployment can also be started from the
 Actions tab with the **Deploy trash website to GitHub Pages** workflow.
