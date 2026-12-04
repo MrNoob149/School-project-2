@@ -517,6 +517,7 @@ These limitations are clear integration boundaries for future development.
 
 ## Documentation
 
+- [API and service communication documentation](./.github/modernize/assessment/engines/facts/api-service-contracts.md)
 - [Database documentation](./database.md)
 - [Database diagram](./database-diagram.md)
 - [MySQL schema](./trash/database.sql)
