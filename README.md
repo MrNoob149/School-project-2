@@ -89,12 +89,12 @@ Swinburne Student Showcase centralises student work into a consistent browsing e
 
 The showcase currently supports four departments:
 
-| Department | Display emphasis | Example areas |
-|---|---|---|
-| Computer Science | Blue | Web applications, mobile experiences, data and AI |
-| Business | Green | Strategy, entrepreneurship, marketing |
-| Media & Communication | Purple | Photography, video, digital media, screen production |
-| Design | Pink | Product design, spatial design, industrial design |
+| Department            | Display emphasis | Example areas                                        |
+| --------------------- | ---------------- | ---------------------------------------------------- |
+| Computer Science      | Blue             | Web applications, mobile experiences, data and AI    |
+| Business              | Green            | Strategy, entrepreneurship, marketing                |
+| Media & Communication | Purple           | Photography, video, digital media, screen production |
+| Design                | Pink             | Product design, spatial design, industrial design    |
 
 Each department page includes:
 
@@ -216,19 +216,19 @@ flowchart LR
 
 ## Technology Stack
 
-| Area | Technology |
-|---|---|
-| Front-end | HTML5, CSS3, JavaScript ES modules |
-| Build and development server | Vite 8 |
-| Styling | Custom CSS and Tailwind CSS 4 |
-| Project data | JavaScript modules |
-| Browser persistence | `localStorage` |
-| Uploaded video persistence | IndexedDB |
-| Database design | MySQL |
-| Database client dependency | `mysql2` |
-| Environment variables | `dotenv` |
-| Optional translation API | LibreTranslate-compatible HTTP API |
-| Diagram format | Mermaid |
+| Area                         | Technology                         |
+| ---------------------------- | ---------------------------------- |
+| Front-end                    | HTML5, CSS3, JavaScript ES modules |
+| Build and development server | Vite 8                             |
+| Styling                      | Custom CSS and Tailwind CSS 4      |
+| Project data                 | JavaScript modules                 |
+| Browser persistence          | `localStorage`                     |
+| Uploaded video persistence   | IndexedDB                          |
+| Database design              | MySQL                              |
+| Database client dependency   | `mysql2`                           |
+| Environment variables        | `dotenv`                           |
+| Optional translation API     | LibreTranslate-compatible HTTP API |
+| Diagram format               | Mermaid                            |
 
 ---
 
@@ -309,21 +309,21 @@ The repository includes a complete MySQL schema proposal for persistent showcase
 
 ### Core entities
 
-| Entity | Responsibility |
-|---|---|
-| `project` | Project title, description, and timestamps |
-| `User` | Student or contributor profile and credentials |
-| `UserProjects` | Many-to-many relationship between users and projects |
-| `Media` | Shared project media type: video, image, or flipbook |
-| `Video` | Video URL, duration, resolution, and code |
-| `Image` | Image URL and resolution |
-| `Flipbook` | Page count for flipbook media |
-| `Tags` | Department or project tags and descriptions |
-| `ProjectTags` | Many-to-many relationship between projects and tags |
-| `roles` | User role definitions |
-| `permission` | Available permission definitions |
-| `user_roles` | Relationship between users and roles |
-| `roles_permission` | Relationship between roles and permissions |
+| Entity             | Responsibility                                       |
+| ------------------ | ---------------------------------------------------- |
+| `project`          | Project title, description, and timestamps           |
+| `User`             | Student or contributor profile and credentials       |
+| `UserProjects`     | Many-to-many relationship between users and projects |
+| `Media`            | Shared project media type: video, image, or flipbook |
+| `Video`            | Video URL, duration, resolution, and code            |
+| `Image`            | Image URL and resolution                             |
+| `Flipbook`         | Page count for flipbook media                        |
+| `Tags`             | Department or project tags and descriptions          |
+| `ProjectTags`      | Many-to-many relationship between projects and tags  |
+| `roles`            | User role definitions                                |
+| `permission`       | Available permission definitions                     |
+| `user_roles`       | Relationship between users and roles                 |
+| `roles_permission` | Relationship between roles and permissions           |
 
 ### Database relationships
 
@@ -454,13 +454,13 @@ Dynamic translation:
 
 Project edits are demonstration features and do not require MySQL.
 
-| Data | Storage |
-|---|---|
-| Project text and image edits | Browser `localStorage` |
-| Uploaded highlight videos | Browser IndexedDB |
-| Static project content | `trash/scripts/data/project-data.js` |
-| Cover and highlight images | URL or browser input, depending on editor implementation |
-| Database content | SQL schema only; not currently connected to the main page |
+| Data                         | Storage                                                   |
+| ---------------------------- | --------------------------------------------------------- |
+| Project text and image edits | Browser `localStorage`                                    |
+| Uploaded highlight videos    | Browser IndexedDB                                         |
+| Static project content       | `trash/scripts/data/project-data.js`                      |
+| Cover and highlight images   | URL or browser input, depending on editor implementation  |
+| Database content             | SQL schema only; not currently connected to the main page |
 
 Browser storage is local to the current origin and browser profile. Clearing browser data removes local project edits and uploaded videos.
 

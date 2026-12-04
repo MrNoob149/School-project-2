@@ -1,6 +1,11 @@
+import dotenv from 'dotenv';
 import mysql from 'mysql2';
-import 'dotenv/config';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+dotenv.config({
+  path: resolve(dirname(fileURLToPath(import.meta.url)), '../.env'),
+});
 console.log('DB_HOST:', process.env.DB_HOST);
 console.log('DB_USER:', process.env.DB_USER);
 console.log('DB_NAME:', process.env.DB_NAME);
@@ -14,7 +19,5 @@ const pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
 });
-// promise pool is asynchronous version of the pool and
-// returns promises, which is used with async/await syntax
 const promisePool = pool.promise();
 export default promisePool;

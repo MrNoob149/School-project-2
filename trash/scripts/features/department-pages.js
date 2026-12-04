@@ -1,10 +1,7 @@
-import {
-  departmentExpertise,
-  departmentNames,
-  departmentProjects,
-  getProjectSlug,
-} from "../data/project-data.js";
 import { escapeHtml } from "../utils/html.js";
+import {fetchProjects} from "../utils/fetch-project.js"
+import {departmentExpertise, departmentNames} from '../data/project-data.js'
+
 
 export function createDepartmentPages() {
   const page = document.querySelector("#department-page");
@@ -23,6 +20,29 @@ export function createDepartmentPages() {
 
   let currentDepartmentId = null;
   let activeExpertiseIndex = 0;
+  let departmentProjects = [];
+
+  async function loadProjects() {
+    const projects = await fetchProjects();
+    departmentProjects = projects.map((project) => ({
+      ...project,
+      department: Number(project.DepartmentID),
+      title: project.Title,
+      description: project.Description || "",
+      createdAt: project.CreatedAt,
+      year: new Date(project.CreatedAt).getFullYear(),
+      category: project.Category || "Student project",
+      student: project.Student || "Swinburne student",
+    }));
+  }
+
+  function getProjectSlug(project) {
+  return project.title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
   function updateCarouselControls(carousel, previous, next) {
     const maxScroll = carousel.scrollWidth - carousel.clientWidth;
@@ -64,6 +84,7 @@ export function createDepartmentPages() {
         tag.classList.toggle("is-active", isSelected);
         tag.setAttribute("aria-pressed", String(isSelected));
       });
+      renderFeaturedProjects();
     const hasMultipleOptions = expertiseCount > 1;
     expertisePrevious.disabled = !hasMultipleOptions;
     expertiseNext.disabled = !hasMultipleOptions;
@@ -106,9 +127,15 @@ export function createDepartmentPages() {
   }
 
   function renderFeaturedProjects() {
-    const visibleProjects = departmentProjects.filter(
-      (project) => project.department === currentDepartmentId,
-    );
+  const expertiseOptions = departmentExpertise[currentDepartmentId];
+  const selectedExpertise = expertiseOptions[activeExpertiseIndex];
+
+  const visibleProjects = departmentProjects.filter((project) =>
+    project.department === currentDepartmentId &&
+    project.expertise?.some(
+      (expertise) => expertise.name === selectedExpertise.title
+    )
+  );
 
     projectGrid.innerHTML = visibleProjects
       .map(
@@ -182,12 +209,13 @@ export function createDepartmentPages() {
     similarProjectEmpty.hidden = visibleProjects.length > 0;
   }
 
-  function show(departmentId) {
+  async function show(departmentId) {
+    await loadProjects();
     const featuredProject = departmentProjects.find(
       (project) => project.department === departmentId,
     );
     if (!featuredProject) {
-      throw new Error(`No featured project found for department ${departmentId}`);
+      console.log(`No featured project found for department ${departmentId}`);
     }
 
     currentDepartmentId = departmentId;
@@ -195,7 +223,7 @@ export function createDepartmentPages() {
     title.textContent = departmentNames[departmentId];
     projectsTitle.textContent = `${departmentNames[departmentId]} Projects`;
     renderExpertise();
-    renderFeaturedProjects();
+    
     renderSimilarProjects();
   }
 

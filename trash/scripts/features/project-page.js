@@ -1,11 +1,6 @@
-import {
-  departmentNames,
-  departmentProjects,
-  getProjectBySlug,
-  getProjectSlug,
-  projects,
-} from "../data/project-data.js";
 import { escapeHtml } from "../utils/html.js";
+import { fetchProjects} from "../utils/fetch-project.js"
+import {departmentExpertise, departmentNames} from '../data/project-data.js'
 
 const sectionLabels = {
   overview: "Project overview",
@@ -399,6 +394,23 @@ export function createProjectPage() {
     relatedNext.disabled =
       maxScroll <= 2 || relatedGrid.scrollLeft >= maxScroll - 2;
   }
+  let allProjects = null;
+
+  async function getAllProjects() {
+  if (allProjects === null) {
+    allProjects = await fetchProjects();
+  }
+
+  return allProjects;
+  }
+
+  function getProjectSlug(project) {
+    return project.Title
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+  }
 
   function renderSection(key, section, index) {
     if (key === "gallery" || section === null || section === undefined) {
@@ -506,7 +518,28 @@ export function createProjectPage() {
         )
         .join("");
     }
+    highlightGrid.querySelectorAll('image').forEach((image) => { 
+      function handleImageSize() { 
+        const ratio = image.naturalWidth / image.naturalHeight;
+
+        image.classList.remove("landscape", "portrait", "square");
+
+        if ( ratio > 1.05) {
+          image.classList.add("landscape");}
+        else if ( ratio < 0.95) {
+          image.classList.add("portrait");
+        } else {
+          image.classList.add("square");
+        }
+      }
+      if (image.complete && image.naturalWidth > 0) {
+        handleImageSize();
+      } else { 
+        image.addEventListener("load", updateImageOrientation, { once: true });
+      }
+    });
     highlightSection.hidden = highlightGrid.childElementCount === 0;
+
   }
 
   function getVideoUrl(value) {
@@ -662,141 +695,145 @@ export function createProjectPage() {
       .map((key, index) => renderSection(key, project.sections[key], index))
       .filter(Boolean)
       .join("");
-  }
-
-  function getRelatedProjects(slug) {
-    const seen = new Set([slug]);
-    return [...projects, ...departmentProjects].filter((project) => {
-      const projectSlug = getProjectSlug(project);
-      if (seen.has(projectSlug)) return false;
-      seen.add(projectSlug);
-      return true;
-    });
-  }
-
-  function renderRelatedProjects(slug) {
-    relatedGrid.innerHTML = getRelatedProjects(slug)
-      .map(
-        (project) => `
-          <a
-            class="project-row"
-            data-department="${project.department}"
-            href="#/project/${escapeHtml(getProjectSlug(project))}"
-            aria-label="${escapeHtml(project.title)}, by ${escapeHtml(project.student || "Swinburne student")}"
-          >
-            ${
-              project.image
-                ? `<img class="project-card-image" src="${escapeHtml(project.image)}" alt="" loading="lazy" />`
-                : '<span class="project-card-image project-card-image-placeholder" aria-hidden="true"></span>'
-            }
-            <span class="project-row-copy">
-              <span class="project-row-title">${escapeHtml(project.title)}</span>
-              <span class="project-row-meta">${escapeHtml(project.category || "Student project")}</span>
-              <span class="project-row-description">${escapeHtml(project.description || "")}</span>
-            </span>
-          </a>
-        `,
-      )
-      .join("");
-
+  
     relatedGrid.scrollLeft = 0;
     requestAnimationFrame(updateRelatedControls);
   }
 
   function renderProject(project, slug) {
     currentProject = project;
+
+
     overview.textContent =
-      project.firstParagraph || project.description || "";
+      project.firstParagraph || project.description || project.Introduction || project.Description || "";
+
     heroFigure.classList.toggle("is-placeholder", !project.image);
     heroImage.hidden = !project.image;
+
     if (project.image) {
       heroImage.src = project.image;
     } else {
       heroImage.removeAttribute("src");
     }
-    heroImage.alt = project.title
-      ? `Project artwork for ${project.title}`
+    
+    heroImage.alt = project.Title
+      ? `Project artwork for ${project.Title}`
       : "Project artwork";
 
     renderHighlights(project);
     renderDetails(project);
-    renderRelatedProjects(slug);
-    document.title = project.title
-      ? `${project.title} — Swinburne Student Showcase`
-      : "Project page — Swinburne Student Showcase";
-    requestAnimationFrame(updateRelatedControls);
+    document.title =
+    `${project.title || project.Title} — Swinburne Student Showcase`;
+
+  requestAnimationFrame(updateRelatedControls);
   }
 
-  function getEditorData(project) {
-    const sectionKeys = Array.isArray(project.availableSections)
-      ? project.availableSections
-      : Object.keys(project.sections);
+  
+  async function show(slug) {
+    const databaseProjects = await getAllProjects();
 
-    return {
-      title: project.title || "",
-      introduction:
-        project.firstParagraph || project.description || "",
-      date:
-        project.date ??
-        (getProjectDetailValue(project.details, "Date") ||
-          getProjectDetailValue(project.details, "Year") ||
-          project.year ||
-          ""),
-      campus: getProjectFieldValue(project, "campus", "Campus"),
-      student: getProjectFieldValue(project, "student", "Students' name"),
-      category: getProjectFieldValue(project, "category", "Expertises"),
-      unitNameCode: getProjectFieldValue(
-        project,
-        "unitNameCode",
-        "Unit Name & Code",
-      ),
-      clients: getProjectFieldValue(project, "clients", "Clients"),
-      deliverables: getProjectFieldValue(
-        project,
-        "deliverables",
-        "Deliverables",
-      ),
-      platforms: getProjectFieldValue(project, "platforms", "Platforms"),
-      supervisors: getProjectFieldValue(
-        project,
-        "supervisors",
-        "Supervisors",
-      ),
-      department: String(project.department || 1),
-      coverImage: project.image || "",
-      details: getAdditionalProjectDetails(project.details).map(
-        ({ label = "", value = "" }) => ({ label, value }),
-      ),
-      highlightImages: Array.isArray(project.highlightImages)
-        ? project.highlightImages.map((image) => ({ ...image }))
-        : Array.isArray(project.sections.gallery?.images)
-          ? project.sections.gallery.images.map((image) => ({ ...image }))
-          : [],
-      highlightTemplate: highlightTemplateValues.has(project.highlightTemplate)
-        ? project.highlightTemplate
-        : "four",
-      videoUrl: project.videoUrl || "",
-      uploadedVideoName: project.uploadedVideoName || "",
-      issuuUrl: project.issuuUrl || "",
-      sections: sectionKeys
-        .filter((key) => key !== "gallery")
-        .map((key) => {
-          const section = project.sections[key];
-          const content =
-            typeof section === "string" ? { body: section } : section || {};
-          return {
-            title: content.title || sectionLabels[key] || key,
-            body: content.body || content.content || "",
-            items: Array.isArray(content.items)
-              ? content.items
-                  .map((item) =>
-                    typeof item === "string" ? item : item.label || "",
-                  )
-                  .filter(Boolean)
-              : [],
-          };
-        }),
-    };
+    // Find the project using its URL slug
+    const project = databaseProjects.find(
+      (item) => getProjectSlug(item) === slug);
+
+    if (!project) {
+      console.error("Project not found:", slug);
+      return false;
+    }
+
+    // Display project information from MySQL
+    const turnIntoSuitableData = {
+      id: project.id,
+      Title: project.Title,
+      Introduction: project.Introduction || "",
+      Description: project.Description || "",
+      Department: project.DepartmentID ? departmentNames[project.DepartmentID] || `Department ${project.DepartmentID}`: "Department not assigned",  
+      image: project.images?.[0]?.url || "",
+    highlightImages: (project.images || []).map((image) => ({
+        src: image.url,
+        alt: `Highlight from ${project.Title}`,
+    })),
+    highlightTemplate: "four",    
+      CreatedAt: project.createdAt ? new Date(project.createdAt).getFullYear() : null,
+      UpdatedAt: project.UpdatedAt,
+      Popular: project.popular,
+      student: "Swinburne student",
+      category: "Student project",
+      details: [],
+      sections: {},
+      availableSections: [],
+    }
+
+    currentSlug = slug;
+    currentProject = turnIntoSuitableData;
+    originalProject = turnIntoSuitableData;
+    
+    detailName.textContent = turnIntoSuitableData.Title;
+    overview.textContent = turnIntoSuitableData.Introduction;
+    
+    renderDetails(turnIntoSuitableData);
+    renderHighlights(turnIntoSuitableData);
+
+    if (turnIntoSuitableData.image) {
+    heroImage.src = turnIntoSuitableData.image;
+    heroImage.alt = `Project image for ${turnIntoSuitableData.Title}`;
+    heroImage.hidden = false;
+} else {
+    heroImage.removeAttribute("src");
+    heroImage.hidden = true;
+}
+
+    relatedGrid.innerHTML = databaseProjects
+      .filter((item) => item.id !== project.id)
+      .sort(
+        (first, second) =>
+          Number(first.DepartmentID ?? 0) - Number(second.DepartmentID ?? 0),
+      )
+      .map((item) => {
+        const imageUrl = item.Image || item.images?.[0]?.url || "";
+        const title = item.Title || "";
+        const category = item.Category || "Student project";
+        const description = item.Description || "";
+
+        return `
+          <a
+            class="project-row"
+            data-department="${escapeHtml(item.DepartmentID ?? "")}"
+            href="#/project/${escapeHtml(getProjectSlug(item))}"
+            aria-label="${escapeHtml(title)}, by Swinburne student"
+          >
+            ${
+              imageUrl
+                ? `<img class="project-card-image" src="${escapeHtml(imageUrl)}" alt="" loading="lazy" />`
+                : ""
+            }
+            <span class="project-row-copy">
+              <span class="project-row-title">${escapeHtml(title)}</span>
+              <span class="project-row-meta">${escapeHtml(category)}</span>
+              <span class="project-row-description">${escapeHtml(description)}</span>
+            </span>
+          </a>
+        `;
+      })
+      .join("");
+    relatedGrid.scrollLeft = 0;
+    requestAnimationFrame(updateRelatedControls);
+    page.hidden = false;
+    closeEditor();
+    document.title = `${turnIntoSuitableData.Title} | Swinburne Student Showcase`;
+
+return true;
+  }
+
+  function renderCoverPreview() {
+    editorCoverPreview.innerHTML = editorCoverImage
+      ? `
+          <img src="${escapeHtml(editorCoverImage)}" alt="Cover picture preview" />
+          <button class="project-editor-remove" type="button" data-clear-cover>
+            Remove cover picture
+          </button>
+        `
+      : "<p>No cover picture selected.</p>";
   }
 
   function renderEditorDetails(details) {
@@ -886,16 +923,48 @@ export function createProjectPage() {
       .join("");
   }
 
-  function renderCoverPreview() {
-    editorCoverPreview.innerHTML = editorCoverImage
-      ? `
-          <img src="${escapeHtml(editorCoverImage)}" alt="Cover picture preview" />
-          <button class="project-editor-remove" type="button" data-clear-cover>
-            Remove cover picture
-          </button>
-        `
-      : "<p>No cover picture selected.</p>";
-  }
+  function getEditorData(project) {
+  return {
+    title: project.title || project.Title || "",
+    introduction:
+      project.firstParagraph ||
+      project.description ||
+      project.Introduction ||
+      project.Description ||
+      "",
+    date: project.date || project.CreatedAt || "",
+    campus: project.campus || "",
+    student: project.student || "",
+    category: project.category || "",
+    unitNameCode: project.unitNameCode || "",
+    clients: project.clients || "",
+    deliverables: project.deliverables || "",
+    platforms: project.platforms || "",
+    supervisors: project.supervisors || "",
+    department: String(project.department || project.DepartmentID || ""),
+    coverImage: project.image || "",
+    details: project.details || [], sections: Array.isArray(project.sections)? project.sections: Object.entries(project.sections || {})
+      .filter(([key]) => key !== "gallery")
+      .map(([key, section]) => {
+        const content =
+          typeof section === "string" ? { body: section } : section || {};
+
+        return {
+          title: content.title || key,
+          body: content.body || content.content || "",
+          items: Array.isArray(content.items)
+            ? content.items.map((item) =>
+                typeof item === "string" ? item : item.label || "",
+              )
+            : [],
+        };
+      }),    highlightImages: project.highlightImages || [],
+    highlightTemplate: project.highlightTemplate || "four",
+    videoUrl: project.videoUrl || "",
+    uploadedVideoName: project.uploadedVideoName || "",
+    issuuUrl: project.issuuUrl || "",
+  };
+}
 
   function populateEditor(project) {
     const data = getEditorData(project);
@@ -1029,48 +1098,49 @@ export function createProjectPage() {
     editToggle.textContent = "Edit this page";
   }
 
-  function show(slug) {
-    originalProject = getProjectBySlug(slug);
-    if (!originalProject) return false;
+  // function show(slug) {
+  //   originalProject = getProjectBySlug(slug);
+  //   if (!originalProject) return false;
 
-    currentSlug = slug;
+  //   currentSlug = slug;
     const loadGeneration = ++videoLoadGeneration;
     if (currentVideoObjectUrl) {
       URL.revokeObjectURL(currentVideoObjectUrl);
       currentVideoObjectUrl = "";
     }
-    setPageError("");
-    setPageMessage("");
-    const savedEdits = readSavedEdits(slug);
-    const project = applySavedEdits(originalProject, savedEdits);
-    renderProject(project, slug);
-    if (project.uploadedVideoName && !project.videoUrl) {
-      readProjectVideo(slug)
-        .then((file) => {
-          if (loadGeneration !== videoLoadGeneration || currentSlug !== slug) {
-            return;
-          }
-          if (!(file instanceof Blob)) {
-            throw new Error("The saved video file could not be found.");
-          }
-          currentVideoObjectUrl = URL.createObjectURL(file);
-          project.uploadedVideoUrl = currentVideoObjectUrl;
-          currentProject = project;
-          renderHighlights(project);
-        })
-        .catch((error) => {
-          if (loadGeneration === videoLoadGeneration && currentSlug === slug) {
-            setPageError(
-              `Saved video could not be loaded: ${getErrorMessage(error)}`,
-            );
-          }
-        });
-    }
-    closeEditor();
-    page.hidden = false;
-    requestAnimationFrame(updateRelatedControls);
-    return true;
-  }
+  //   setPageError("");
+  //   setPageMessage("");
+  //   const savedEdits = readSavedEdits(slug);
+  //   const project = applySavedEdits(originalProject, savedEdits);
+  //   renderProject(project, slug);
+    // if (project.uploadedVideoName && !project.videoUrl) {
+    //   readProjectVideo(slug)
+    //     .then((file) => {
+    //       if (loadGeneration !== videoLoadGeneration || currentSlug !== slug) {
+    //         return;
+    //       }
+    //       if (!(file instanceof Blob)) {
+    //         throw new Error("The saved video file could not be found.");
+    //       }
+    //       currentVideoObjectUrl = URL.createObjectURL(file);
+    //       project.uploadedVideoUrl = currentVideoObjectUrl;
+    //       currentProject = project;
+    //       renderHighlights(project);
+    //     })
+    //     .catch((error) => {
+    //       if (loadGeneration === videoLoadGeneration && currentSlug === slug) {
+    //         setPageError(
+    //           `Saved video could not be loaded: ${getErrorMessage(error)}`,
+    //         );
+    //       }
+    //     });
+    // }
+  //   closeEditor();
+  //   page.hidden = false;
+  //   requestAnimationFrame(updateRelatedControls);
+  //   return true;
+  // }
+
 
   function hide() {
     page.hidden = true;
@@ -1183,7 +1253,7 @@ export function createProjectPage() {
       const images = readEditorHighlights();
       if (
         editorHighlightTemplate.value === "three" &&
-        images.length + files.length !== 3
+        images.length + files.length > 3
       ) {
         throw new Error(
           "The Three large pictures layout requires exactly 3 pictures.",
