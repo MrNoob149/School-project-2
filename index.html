@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="refresh" content="0; url=trash/" />
+    <title>Redirecting to the website</title>
+  </head>
+  <body>
+    <p>
+      Redirecting to the
+      <a href="trash/">Swinburne Student Showcase</a>.
+    </p>
+    <script>
+      const path = window.location.pathname;
+      const siteRoot = path.endsWith("/") ? path : `${path}/`;
+      window.location.replace(`${siteRoot}trash/`);
+    </script>
+  </body>
+</html>

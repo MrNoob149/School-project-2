@@ -19,6 +19,15 @@ export const departmentExpertise = {
       title: "Data & AI",
       description: "Turning information and emerging technology into ideas.",
     },
+    {
+      title: "Game design",
+    },
+    {
+      title: "Software engineering",
+    },
+    {
+      title: "iii"
+    }
   ],
   2: [
     {
@@ -32,6 +41,12 @@ export const departmentExpertise = {
     {
       title: "Marketing",
       description: "Connecting people and brands through clear communication.",
+    },
+    {
+      title: "Finance",
+    },
+    {
+      title: "Operations",
     },
   ],
   3: [
@@ -47,6 +62,14 @@ export const departmentExpertise = {
       title: "Posters",
       description: "Bold visual communication made to be seen and shared.",
     },
+    {
+      title: "Audio",
+      description: "Sound design, music, and spoken-word storytelling.",
+    },
+    {
+      title: "Writing",
+      description: "Words and ideas crafted to inform, persuade, and entertain.",
+    },
   ],
   4: [
     {
@@ -61,5 +84,11 @@ export const departmentExpertise = {
       title: "Spatial concepts",
       description: "Places and environments imagined for new ways of living.",
     },
+    {
+      title: "Fashion"
+    },
+    {
+      title: "Textiles"
+    }
   ],
 };
