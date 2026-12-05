@@ -480,6 +480,13 @@ For a production release, this should be replaced by a server-side form endpoint
 
 ---
 
+## AI Policy
+
+- the project's automated testing was supported by ai;
+- 5 integration tests and 5 E2E tests;
+
+---
+
 ## Current Scope and Known Limitations
 
 - the project information currently comes from static JavaScript data;
