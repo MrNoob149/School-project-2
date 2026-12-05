@@ -1,5 +1,13 @@
 
-
+/**
+ * initializes hash-based navigation and mobile navigation controls
+ * @param {Object} callbacks Navigation route callbacks
+ * @param {function(string): void} callbacks.onViewChange handles home/recent/popular views
+ * @param {function(number): void} callbacks.onDepartmentChange handles department routes
+ * @param {function(string): void} callbacks.onAboutChange handles about-page routes
+ * @param {function(string): (Promise<boolean>|boolean)} callbacks.onProjectChange Handles project routes
+ * @returns {void}
+ */
 export function initializeNavigation({
   onViewChange,
   onDepartmentChange,

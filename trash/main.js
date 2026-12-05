@@ -1,3 +1,9 @@
+/**
+ * application entry point for the Swinburne Student Showcase
+ * initializes page features, routing, navigation, forms, and the campus slider
+ * @module main
+ */
+
 import { createDepartmentPages } from "./scripts/features/department-pages.js";
 import { initializeContactForm } from "./scripts/features/contact-form.js";
 import { createHomepageProjects } from "./scripts/features/homepage-projects.js";
@@ -22,6 +28,10 @@ const behindScenesCarousel = document.querySelector("#behind-scenes-carousel");
 const behindScenesPrevious = document.querySelector("#behind-scenes-previous");
 const behindScenesNext = document.querySelector("#behind-scenes-next");
 
+/**
+ * updates carousel navigation button from its current scroll position
+ * @returns {void}
+ */
 function updateBehindScenesControls() {
   const maxScroll =
     behindScenesCarousel.scrollWidth - behindScenesCarousel.clientWidth;
@@ -109,6 +119,11 @@ if (schoolSlider) {
   const slideDots = [...schoolSlider.querySelectorAll("[data-school-dot]")];
   let activeSlide = 0;
 
+  /**
+   * changes the active campus slideshow slide and dot state
+   * @param {number} index slide index, wrapped to the available slide count
+   * @returns {void}
+   */
   function showSchoolSlide(index) {
     activeSlide = (index + slideCaptions.length) % slideCaptions.length;
     slideCaption.textContent = slideCaptions[activeSlide];

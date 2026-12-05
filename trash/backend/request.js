@@ -2,6 +2,10 @@ import express from 'express';
 import SQLRouter from './SQL-router.js';
 import cor from 'cors';
 
+/**
+ * configures Express application and middleware
+ * @module backend/request
+ */
 const app = express();
 //backend request
 app.use((req, res, next) => {

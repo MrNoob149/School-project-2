@@ -1,5 +1,10 @@
 import { escapeHtml } from "../utils/html.js";
 import { fetchProjects} from "../utils/fetch-project.js"
+
+/**
+ * creates and initializes the homepage project showcase
+ * @returns {{setView: function(string): void}} showcase controls
+ */
 export function createHomepageProjects() {
   const projectCount = document.querySelector("#project-count");
   const grid = document.querySelector("#project-grid");
@@ -7,7 +12,11 @@ export function createHomepageProjects() {
   const projectPrevious = document.querySelector("#project-previous");
   const projectNext = document.querySelector("#project-next");
 
-  // Load projects from the database
+  /**
+   * load projects from the database 
+   * @async
+   * @returns {Promise<void>}
+   */
   async function loadProjects() {
 
     const databaseProjects = await fetchProjects();
@@ -19,7 +28,11 @@ export function createHomepageProjects() {
   let showcaseProjects = [];
   let currentView = "home";
 
-  // Convert fetched projects into the format used by the frontend
+  /**
+   * convert fetched projects into the format used by the frontend
+   * @param {Object[]} databaseProjects raw project records
+   * @returns {Object[]} normalized project view models
+   */
   function formatProjects(databaseProjects) {
     return databaseProjects.map((project) => ({
       id: project.id,

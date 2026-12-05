@@ -3,6 +3,12 @@ let currentAutoLanguage = "en";
 const originalTexts = new WeakMap();
 const translationCache = new Map();
 
+/**
+ * autotranslate texts through the backend translation endpoint
+ * @param {string} text Original English text
+ * @param {string} language Target language code
+ * @returns {Promise<string>} Translated text, or the original text on failure
+ */
 async function translateText(text, language) {
   if (!text.trim() || language === "en") {
     return text;
@@ -45,6 +51,11 @@ async function translateText(text, language) {
   }
   return translationCache.get(cacheKey);
 }
+/**
+ * restores or translates visible page text for the selected language
+ * @param {string} language target language code (`en` or `vi`)
+ * @returns {Promise<void>}
+ */
 async function translatePage(language) {
   currentAutoLanguage = language;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

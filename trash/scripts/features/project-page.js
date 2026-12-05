@@ -2,6 +2,11 @@ import { escapeHtml } from "../utils/html.js";
 import { fetchProjects} from "../utils/fetch-project.js"
 import {departmentExpertise, departmentNames} from '../data/project-data.js'
 
+/**
+ * project details, editing, and related module
+ * @module scripts/features/project-page
+ */
+
 const sectionLabels = {
   overview: "Project overview",
   challenge: "The challenge",
@@ -31,6 +36,12 @@ const projectFieldLabels = new Set([
   "supervisors",
 ]);
 
+/**
+ * reads a labeled value from a project detail array
+ * @param {Object[]|undefined} details project detail records
+ * @param {string} label detail label to find
+ * @returns {string|*} matching detail value or an empty string
+ */
 function getProjectDetailValue(details, label) {
   if (!Array.isArray(details)) return "";
 
@@ -42,6 +53,11 @@ function getProjectDetailValue(details, label) {
   return detail?.value || "";
 }
 
+/**
+ * reads custom project details that are not represented by dedicated editor fields.
+ * @param {Object[]|undefined} details project detail records
+ * @returns {Object[]} additional detail records
+ */
 function getAdditionalProjectDetails(details) {
   if (!Array.isArray(details)) return [];
 
@@ -54,6 +70,13 @@ function getAdditionalProjectDetails(details) {
   );
 }
 
+/**
+ * gets project field from dedicated data or a matching detail label
+ * @param {Object} project project record
+ * @param {string} field project property name
+ * @param {string} label Fallback detail label
+ * @returns {string|*} project field value
+ */
 function getProjectFieldValue(project, field, label) {
   return (
     project[field] ||
@@ -62,6 +85,14 @@ function getProjectFieldValue(project, field, label) {
   );
 }
 
+/**
+ * gets an unsaved editor field value with fallbacks, saved edits and project data
+ * @param {Object} edits saved project edits
+ * @param {Object} project project record
+ * @param {string} field project property name
+ * @param {string} label fallback detail label
+ * @returns {string|*} effective field value
+ */
 function getSavedProjectFieldValue(edits, project, field, label) {
   if (typeof edits[field] === "string") return edits[field];
 
@@ -71,10 +102,19 @@ function getSavedProjectFieldValue(edits, project, field, label) {
   );
 }
 
+/**
+ * extracts the first four-digits year from a date string
+ * @param {string|undefined} date date text
+ * @returns {string} year text, or an empty string
+ */
 function getYearFromDate(date) {
   return String(date || "").match(/\b\d{4}\b/)?.[0] || "";
 }
 
+/**
+ * creates the project detail page and its project editor
+ * @returns {{show: function(string): Promise<boolean>, hide: function(): void}} Project page controls.
+ */
 export function createProjectPage() {
   const page = document.querySelector("#project-page");
   const overview = document.querySelector("#project-overview");

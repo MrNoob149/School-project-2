@@ -3,6 +3,11 @@ import mysql from 'mysql2';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/**
+ * configures MySQL promise pool loaded from env variables
+ * @module backend/SQLconnection
+ * @type {import('mysql2/promise').Pool}
+ */
 dotenv.config({
   path: resolve(dirname(fileURLToPath(import.meta.url)), '../.env'),
 });
