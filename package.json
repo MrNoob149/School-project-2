@@ -7,7 +7,8 @@
     "dev": "vite --open /main.html",
     "build": "vite build",
     "preview": "vite preview --open /main.html",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run --config vitest.config.js",
+    "test:e2e": "playwright test"
   },
   "repository": {
     "type": "git",
@@ -22,9 +23,12 @@
   },
   "homepage": "https://github.com/MrNoob149/School-project-2#readme",
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.3",
+    "jsdom": "^26.1.0",
     "tailwindcss": "^4.3.3",
-    "vite": "^8.3.1"
+    "vite": "^8.3.1",
+    "vitest": "^3.2.7"
   },
   "dependencies": {
     "react": "^19.3.1",
