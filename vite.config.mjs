@@ -27,7 +27,7 @@ export default defineConfig({
     outDir: resolve(projectRoot, "dist"),
     emptyOutDir: true,
     rollupOptions: {
-      input: resolve(projectRoot, "trash", "main.html"),
+      input: resolve(projectRoot, "trash", "index.html"),
     },
   },
 });
