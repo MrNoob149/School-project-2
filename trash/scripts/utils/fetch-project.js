@@ -3,7 +3,7 @@
  * @module scripts/utils/fetch-project
  */
 
-const API_URL = 'http://localhost:3000/api/v1/projects';
+const API_URL = '/api/v1/projects';
 
 /**
  * load projects from the backend API
