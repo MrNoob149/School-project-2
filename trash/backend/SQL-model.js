@@ -18,7 +18,6 @@ const getAllProjects = async () => {
         p.DepartmentID,
         m.id AS imageId,
         i.url AS imageURL,
-        i.altText AS imageAltText,
         i.resolution AS imageResolution
 
         FROM project p
