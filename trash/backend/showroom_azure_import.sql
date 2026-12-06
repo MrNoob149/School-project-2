@@ -16,16 +16,172 @@
 
 
 -- Dumping database structure for mainproject
-CREATE DATABASE IF NOT EXISTS `mainproject` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci */;
-USE `mainproject`;
 
--- Dumping structure for table mainproject.department
+USE `showroom`;
+
+
+-- Table definitions reordered for MySQL foreign-key dependencies.
 CREATE TABLE IF NOT EXISTS `department` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(255) NOT NULL,
   `description` text DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `user` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `First_Name` varchar(255) NOT NULL,
+  `Last_Name` varchar(255) NOT NULL,
+  `Email` varchar(255) NOT NULL,
+  `Password` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `Email` (`Email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `roles` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `active` tinyint(4) NOT NULL DEFAULT 1,
+  `slug` varchar(255) NOT NULL,
+  `CreatedAt` datetime NOT NULL DEFAULT current_timestamp(),
+  `UpdatedAt` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `Content` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `slug` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `permission` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `slug` varchar(255) NOT NULL,
+  `description` text NOT NULL,
+  `Active` tinyint(4) NOT NULL DEFAULT 1,
+  `CreatedAt` datetime NOT NULL DEFAULT current_timestamp(),
+  `DeactivateAt` datetime DEFAULT NULL,
+  `Content` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `slug` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `tags` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `project` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `Title` varchar(255) NOT NULL,
+  `Description` longtext NOT NULL,
+  `CreatedAt` datetime NOT NULL DEFAULT current_timestamp(),
+  `UpdatedAt` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `popularity` int(255) DEFAULT 0,
+  `DepartmentID` int(10) unsigned DEFAULT NULL,
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `Introduction` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_project_Department` (`DepartmentID`),
+  KEY `fk_project_created_by` (`created_by`),
+  CONSTRAINT `fk_project_Department` FOREIGN KEY (`DepartmentID`) REFERENCES `department` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_project_created_by` FOREIGN KEY (`created_by`) REFERENCES `user` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `expertise` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `Department_ID` int(10) unsigned NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_Expertise_Department` (`Department_ID`),
+  CONSTRAINT `fk_Expertise_Department` FOREIGN KEY (`Department_ID`) REFERENCES `department` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `media` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `Project_ID` int(10) unsigned NOT NULL,
+  `Type` enum('video','image','flipbook') NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `Project_ID` (`Project_ID`),
+  CONSTRAINT `media_ibfk_1` FOREIGN KEY (`Project_ID`) REFERENCES `project` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `flipbook` (
+  `id` int(10) unsigned NOT NULL,
+  `PageCount` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `flipbook_ibfk_1` FOREIGN KEY (`id`) REFERENCES `media` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `image` (
+  `id` int(10) unsigned NOT NULL,
+  `URL` varchar(2048) NOT NULL,
+  `resolution` varchar(50) NOT NULL,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `image_ibfk_1` FOREIGN KEY (`id`) REFERENCES `media` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `video` (
+  `id` int(10) unsigned NOT NULL,
+  `URL` varchar(2048) NOT NULL,
+  `video_length` int(11) NOT NULL,
+  `resolution` varchar(50) NOT NULL,
+  `code` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `video_ibfk_1` FOREIGN KEY (`id`) REFERENCES `media` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `projectexpertise` (
+  `Project_ID` int(10) unsigned NOT NULL,
+  `Expertise_ID` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`Project_ID`,`Expertise_ID`),
+  KEY `Expertise_ID` (`Expertise_ID`),
+  CONSTRAINT `projectexpertise_ibfk_1` FOREIGN KEY (`Project_ID`) REFERENCES `project` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `projectexpertise_ibfk_2` FOREIGN KEY (`Expertise_ID`) REFERENCES `expertise` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `projecttags` (
+  `project_id` int(10) unsigned NOT NULL,
+  `Tags_id` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`project_id`,`Tags_id`),
+  KEY `Tags_id` (`Tags_id`),
+  CONSTRAINT `projecttags_ibfk_1` FOREIGN KEY (`Tags_id`) REFERENCES `tags` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `projecttags_ibfk_2` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `roles_permission` (
+  `permission_id` int(10) unsigned NOT NULL,
+  `roles_id` int(10) unsigned NOT NULL,
+  `CreatedAt` datetime NOT NULL DEFAULT current_timestamp(),
+  `UpdatedAt` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`permission_id`,`roles_id`),
+  KEY `roles_id` (`roles_id`),
+  CONSTRAINT `roles_permission_ibfk_1` FOREIGN KEY (`roles_id`) REFERENCES `roles` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `roles_permission_ibfk_2` FOREIGN KEY (`permission_id`) REFERENCES `permission` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `userprojects` (
+  `Users_ID` int(10) unsigned NOT NULL,
+  `Projects_ID` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`Users_ID`,`Projects_ID`),
+  KEY `Projects_ID` (`Projects_ID`),
+  CONSTRAINT `userprojects_ibfk_1` FOREIGN KEY (`Projects_ID`) REFERENCES `project` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `userprojects_ibfk_2` FOREIGN KEY (`Users_ID`) REFERENCES `user` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `user_roles` (
+  `user_id` int(10) unsigned NOT NULL,
+  `roles_id` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`user_id`,`roles_id`),
+  KEY `roles_id` (`roles_id`),
+  CONSTRAINT `user_roles_ibfk_1` FOREIGN KEY (`roles_id`) REFERENCES `roles` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `user_roles_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+
+
+-- Dumping structure for table mainproject.department
+
 
 -- Dumping data for table mainproject.department: ~4 rows (approximately)
 DELETE FROM `department`;
@@ -36,15 +192,7 @@ INSERT INTO `department` (`id`, `name`, `description`) VALUES
 	(4, 'Design', NULL);
 
 -- Dumping structure for table mainproject.expertise
-CREATE TABLE IF NOT EXISTS `expertise` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `Department_ID` int(10) unsigned NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` text DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `fk_Expertise_Department` (`Department_ID`),
-  CONSTRAINT `fk_Expertise_Department` FOREIGN KEY (`Department_ID`) REFERENCES `department` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.expertise: ~12 rows (approximately)
 DELETE FROM `expertise`;
@@ -63,24 +211,13 @@ INSERT INTO `expertise` (`id`, `Department_ID`, `name`, `description`) VALUES
 	(12, 4, 'Spatial concepts', 'Places and environments imagined for new ways of living.');
 
 -- Dumping structure for table mainproject.flipbook
-CREATE TABLE IF NOT EXISTS `flipbook` (
-  `id` int(10) unsigned NOT NULL,
-  `PageCount` int(11) NOT NULL,
-  PRIMARY KEY (`id`),
-  CONSTRAINT `flipbook_ibfk_1` FOREIGN KEY (`id`) REFERENCES `media` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.flipbook: ~0 rows (approximately)
 DELETE FROM `flipbook`;
 
 -- Dumping structure for table mainproject.image
-CREATE TABLE IF NOT EXISTS `image` (
-  `id` int(10) unsigned NOT NULL,
-  `URL` varchar(2048) NOT NULL,
-  `resolution` varchar(50) NOT NULL,
-  PRIMARY KEY (`id`),
-  CONSTRAINT `image_ibfk_1` FOREIGN KEY (`id`) REFERENCES `media` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.image: ~2 rows (approximately)
 DELETE FROM `image`;
@@ -90,14 +227,7 @@ INSERT INTO `image` (`id`, `URL`, `resolution`) VALUES
 	(3, 'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1000&q=85', '1000px wide');
 
 -- Dumping structure for table mainproject.media
-CREATE TABLE IF NOT EXISTS `media` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `Project_ID` int(10) unsigned NOT NULL,
-  `Type` enum('video','image','flipbook') NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `Project_ID` (`Project_ID`),
-  CONSTRAINT `media_ibfk_1` FOREIGN KEY (`Project_ID`) REFERENCES `project` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.media: ~20 rows (approximately)
 DELETE FROM `media`;
@@ -124,39 +254,13 @@ INSERT INTO `media` (`id`, `Project_ID`, `Type`) VALUES
 	(20, 20, 'image');
 
 -- Dumping structure for table mainproject.permission
-CREATE TABLE IF NOT EXISTS `permission` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) NOT NULL,
-  `slug` varchar(255) NOT NULL,
-  `description` text NOT NULL,
-  `Active` tinyint(4) NOT NULL DEFAULT 1,
-  `CreatedAt` datetime NOT NULL DEFAULT current_timestamp(),
-  `DeactivateAt` datetime DEFAULT NULL,
-  `Content` text DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `slug` (`slug`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.permission: ~0 rows (approximately)
 DELETE FROM `permission`;
 
 -- Dumping structure for table mainproject.project
-CREATE TABLE IF NOT EXISTS `project` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `Title` varchar(255) NOT NULL,
-  `Description` longtext NOT NULL,
-  `CreatedAt` datetime NOT NULL DEFAULT current_timestamp(),
-  `UpdatedAt` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `popularity` int(255) DEFAULT 0,
-  `DepartmentID` int(10) unsigned DEFAULT NULL,
-  `created_by` int(10) unsigned DEFAULT NULL,
-  `Introduction` text DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `fk_project_Department` (`DepartmentID`),
-  KEY `fk_project_created_by` (`created_by`),
-  CONSTRAINT `fk_project_Department` FOREIGN KEY (`DepartmentID`) REFERENCES `department` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT `fk_project_created_by` FOREIGN KEY (`created_by`) REFERENCES `user` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.project: ~23 rows (approximately)
 DELETE FROM `project`;
@@ -186,14 +290,7 @@ INSERT INTO `project` (`id`, `Title`, `Description`, `CreatedAt`, `UpdatedAt`, `
 	(23, 'Digital Marketing Campaign', '', '2026-11-09 16:12:51', '2026-11-22 22:55:16', 82, 2, NULL, 'Improving brand awareness through digital marketing.');
 
 -- Dumping structure for table mainproject.projectexpertise
-CREATE TABLE IF NOT EXISTS `projectexpertise` (
-  `Project_ID` int(10) unsigned NOT NULL,
-  `Expertise_ID` int(10) unsigned NOT NULL,
-  PRIMARY KEY (`Project_ID`,`Expertise_ID`),
-  KEY `Expertise_ID` (`Expertise_ID`),
-  CONSTRAINT `projectexpertise_ibfk_1` FOREIGN KEY (`Project_ID`) REFERENCES `project` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `projectexpertise_ibfk_2` FOREIGN KEY (`Expertise_ID`) REFERENCES `expertise` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.projectexpertise: ~5 rows (approximately)
 DELETE FROM `projectexpertise`;
@@ -205,14 +302,7 @@ INSERT INTO `projectexpertise` (`Project_ID`, `Expertise_ID`) VALUES
 	(23, 6);
 
 -- Dumping structure for table mainproject.projecttags
-CREATE TABLE IF NOT EXISTS `projecttags` (
-  `project_id` int(10) unsigned NOT NULL,
-  `Tags_id` int(10) unsigned NOT NULL,
-  PRIMARY KEY (`project_id`,`Tags_id`),
-  KEY `Tags_id` (`Tags_id`),
-  CONSTRAINT `projecttags_ibfk_1` FOREIGN KEY (`Tags_id`) REFERENCES `tags` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `projecttags_ibfk_2` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.projecttags: ~1 rows (approximately)
 DELETE FROM `projecttags`;
@@ -220,43 +310,19 @@ INSERT INTO `projecttags` (`project_id`, `Tags_id`) VALUES
 	(3, 4);
 
 -- Dumping structure for table mainproject.roles
-CREATE TABLE IF NOT EXISTS `roles` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) NOT NULL,
-  `active` tinyint(4) NOT NULL DEFAULT 1,
-  `slug` varchar(255) NOT NULL,
-  `CreatedAt` datetime NOT NULL DEFAULT current_timestamp(),
-  `UpdatedAt` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `Content` text DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `slug` (`slug`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.roles: ~0 rows (approximately)
 DELETE FROM `roles`;
 
 -- Dumping structure for table mainproject.roles_permission
-CREATE TABLE IF NOT EXISTS `roles_permission` (
-  `permission_id` int(10) unsigned NOT NULL,
-  `roles_id` int(10) unsigned NOT NULL,
-  `CreatedAt` datetime NOT NULL DEFAULT current_timestamp(),
-  `UpdatedAt` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  PRIMARY KEY (`permission_id`,`roles_id`),
-  KEY `roles_id` (`roles_id`),
-  CONSTRAINT `roles_permission_ibfk_1` FOREIGN KEY (`roles_id`) REFERENCES `roles` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `roles_permission_ibfk_2` FOREIGN KEY (`permission_id`) REFERENCES `permission` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.roles_permission: ~0 rows (approximately)
 DELETE FROM `roles_permission`;
 
 -- Dumping structure for table mainproject.tags
-CREATE TABLE IF NOT EXISTS `tags` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `title` varchar(255) NOT NULL,
-  `description` text DEFAULT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.tags: ~4 rows (approximately)
 DELETE FROM `tags`;
@@ -268,55 +334,25 @@ INSERT INTO `tags` (`id`, `title`, `description`) VALUES
 	(5, 'Marketing', NULL);
 
 -- Dumping structure for table mainproject.user
-CREATE TABLE IF NOT EXISTS `user` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `First_Name` varchar(255) NOT NULL,
-  `Last_Name` varchar(255) NOT NULL,
-  `Email` varchar(255) NOT NULL,
-  `Password` varchar(255) NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `Email` (`Email`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.user: ~0 rows (approximately)
 DELETE FROM `user`;
 
 -- Dumping structure for table mainproject.userprojects
-CREATE TABLE IF NOT EXISTS `userprojects` (
-  `Users_ID` int(10) unsigned NOT NULL,
-  `Projects_ID` int(10) unsigned NOT NULL,
-  PRIMARY KEY (`Users_ID`,`Projects_ID`),
-  KEY `Projects_ID` (`Projects_ID`),
-  CONSTRAINT `userprojects_ibfk_1` FOREIGN KEY (`Projects_ID`) REFERENCES `project` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `userprojects_ibfk_2` FOREIGN KEY (`Users_ID`) REFERENCES `user` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.userprojects: ~0 rows (approximately)
 DELETE FROM `userprojects`;
 
 -- Dumping structure for table mainproject.user_roles
-CREATE TABLE IF NOT EXISTS `user_roles` (
-  `user_id` int(10) unsigned NOT NULL,
-  `roles_id` int(10) unsigned NOT NULL,
-  PRIMARY KEY (`user_id`,`roles_id`),
-  KEY `roles_id` (`roles_id`),
-  CONSTRAINT `user_roles_ibfk_1` FOREIGN KEY (`roles_id`) REFERENCES `roles` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `user_roles_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.user_roles: ~0 rows (approximately)
 DELETE FROM `user_roles`;
 
 -- Dumping structure for table mainproject.video
-CREATE TABLE IF NOT EXISTS `video` (
-  `id` int(10) unsigned NOT NULL,
-  `URL` varchar(2048) NOT NULL,
-  `video_length` int(11) NOT NULL,
-  `resolution` varchar(50) NOT NULL,
-  `code` varchar(255) NOT NULL,
-  PRIMARY KEY (`id`),
-  CONSTRAINT `video_ibfk_1` FOREIGN KEY (`id`) REFERENCES `media` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 
 -- Dumping data for table mainproject.video: ~0 rows (approximately)
 DELETE FROM `video`;
