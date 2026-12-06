@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "vite --open /main.html",
     "build": "vite build",
-    "preview": "vite preview --open /main.html",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "preview": "vite preview --open /main.html"
   },
   "repository": {
     "type": "git",
