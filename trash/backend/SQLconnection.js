@@ -17,9 +17,7 @@ console.log('ENV loaded:', process.env.DB_USER !== undefined);
  * @module backend/SQLconnection
  * @type {import('mysql2/promise').Pool}
  */
-dotenv.config({
-  path: resolve(dirname(fileURLToPath(import.meta.url)), '../.env'),
-});
+
 
 
 console.log('DB_HOST:', process.env.DB_HOST);

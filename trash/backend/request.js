@@ -7,11 +7,6 @@ import cor from 'cors';
  * @module backend/request
  */
 const app = express();
-//backend request
-app.use((req, res, next) => {
-  res.setHeader("Access-Control-Allow-Origin", "http://127.0.0.1:5173");
-  next();
-});
 
 // Middleware
 app.use(express.json());
