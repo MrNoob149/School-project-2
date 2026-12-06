@@ -1,32 +1,33 @@
+
 import express from 'express';
 import SQLRouter from './SQL-router.js';
-import cor from 'cors';
-
-/**
- * configures Express application and middleware
- * @module backend/request
- */
+import cors from 'cors';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const frontendPath = resolve(__dirname, '../dist');
+
+// Go up two folders to reach the root dist folder
+const frontendPath = resolve(__dirname, '../../dist');
+
 const app = express();
 
 // Middleware
 app.use(express.json());
-app.use(cor(
-    {
-        origin: '*',
-    }
-));
 
-// Routes
-app.use("/api/v1", SQLRouter);
+app.use(cors({
+    origin: '*',
+}));
 
-// Test route
-app.get("/", (req, res) => {
-  res.send("Backend server is running!");
+// API routes
+app.use('/api/v1', SQLRouter);
+
+// Health check
+app.get('/health', (req, res) => {
+    res.send('Backend server is running!');
 });
 
+// Serve the Vite frontend
 app.use(express.static(frontendPath));
 
 export default app;
