@@ -1,3 +1,7 @@
+/**
+ * initializes the contact form and connects its submission with an email link
+ * @returns {void}
+ */
 export function initializeContactForm() {
   const contactForm = document.querySelector("#contact-form");
   const contactMessage = document.querySelector("#contact-message");

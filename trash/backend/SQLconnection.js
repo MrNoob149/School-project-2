@@ -17,6 +17,11 @@ console.log('ENV file path:', path.resolve(__dirname, '../.env'));
 console.log('ENV loaded:', process.env.DB_USER !== undefined);
 
 
+/**
+ * configures MySQL promise pool loaded from env variables
+ * @module backend/SQLconnection
+ * @type {import('mysql2/promise').Pool}
+ */
 dotenv.config({
   path: resolve(dirname(fileURLToPath(import.meta.url)), '../.env'),
 });

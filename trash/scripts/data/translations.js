@@ -1,3 +1,8 @@
+/**
+ *  hardcoded translation data 
+ * @module scripts/data/translations
+ */
+
 export const translations = {
   en: {
     home: "Latest",

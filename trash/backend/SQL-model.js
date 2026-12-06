@@ -1,5 +1,11 @@
 import promisePool from './SQLconnection.js';
 
+/**
+ * retrieve all projects, its cover images, and expertise associations
+ * @async
+ * @returns {Promise<Object[]>} fully grouped project records
+ * @throws {Error} re-throws database query errors
+ */
 const getAllProjects = async () => {
     const sql = `SELECT 
         p.id,

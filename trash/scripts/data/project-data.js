@@ -1,3 +1,8 @@
+/**
+ * department and expertise data used throughout the project pages
+ * @module scripts/data/project-data
+ */
+
 export const departmentNames = {
   1: "Computer Science",
   2: "Business",

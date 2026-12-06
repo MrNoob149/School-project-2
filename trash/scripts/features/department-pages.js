@@ -2,7 +2,10 @@ import { escapeHtml } from "../utils/html.js";
 import {fetchProjects} from "../utils/fetch-project.js"
 import {departmentExpertise, departmentNames} from '../data/project-data.js'
 
-
+/**
+ * configures department detail page behavior
+ * @returns {{show: function(number): Promise<void>, hide: function(): void}} department page controls.
+ */
 export function createDepartmentPages() {
   const page = document.querySelector("#department-page");
   const title = document.querySelector("#department-title");
