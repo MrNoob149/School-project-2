@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "start": "node backend/server.js",
     "dev": "vite --open /main.html",
     "build": "vite build",
     "preview": "vite preview --open /main.html"
